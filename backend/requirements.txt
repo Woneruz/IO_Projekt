@@ -1,4 +1,6 @@
 # Zależności backendu (Python 3.12).
 faster-whisper>=1.1
+# av 19 usunął parametr, którego używa faster-whisper 1.2 (błąd metadata_errors)
+av<19
 spacy>=3.8,<3.9
 pytest
