@@ -8,6 +8,10 @@ from pathlib import Path
 ALLOWED_CONTAINERS = {".mp4": "mp4", ".mov": "mov", ".mp3": "mp3"}
 # Dozwolone kodeki obrazu: nazwa w ffprobe -> nazwa dla człowieka
 VIDEO_CODECS = {"h264": "H.264", "hevc": "H.265"}
+# Maksymalna długość materiału (WF-05)
+MAX_DURATION_S = 30 * 60
+# Zapas: kontener zapisuje długość z zaokrągleniem, więc 30:00 bywa zapisane jako 1800,02 s
+DURATION_TOLERANCE_S = 1
 
 
 class InvalidMediaError(Exception):
@@ -70,6 +74,9 @@ def check_rules(info, extension):
     if ALLOWED_CONTAINERS[ext] not in info.container.split(","):
         reasons.append(f"Zawartość pliku nie pasuje do rozszerzenia {ext} "
                        f"(w środku jest: {info.container}).")
+    if info.duration_s > MAX_DURATION_S + DURATION_TOLERANCE_S:
+        minuty, sekundy = divmod(round(info.duration_s), 60)
+        reasons.append(f"Materiał trwa {minuty} min {sekundy} s, a może trwać najwyżej 30 min.")
     if ext == ".mp3":
         if info.audio_codec != "mp3":
             reasons.append("Plik MP3 nie zawiera dźwięku w formacie MP3.")

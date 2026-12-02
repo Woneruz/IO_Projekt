@@ -6,8 +6,8 @@ from app.storage.validation import InvalidMediaError, MediaInfo, check_rules, va
 MP4 = "mov,mp4,m4a,3gp,3g2,mj2"  # tak ffprobe opisuje kontener MP4 i MOV
 
 
-def wideo(kodek="h264", kontener=MP4):
-    return MediaInfo(container=kontener, duration_s=60, video_codec=kodek,
+def wideo(kodek="h264", kontener=MP4, dlugosc_s=60):
+    return MediaInfo(container=kontener, duration_s=dlugosc_s, video_codec=kodek,
                      width=1920, height=1080, audio_codec="aac")
 
 
@@ -38,6 +38,15 @@ def test_nieobslugiwany_kodek_odrzucony():
 def test_avi_przemianowane_na_mp4_odrzucone():
     powody = check_rules(wideo("mpeg4", kontener="avi"), ".mp4")
     assert any("nie pasuje do rozszerzenia" in p for p in powody)
+
+
+def test_30_minut_przyjety():
+    assert check_rules(wideo(dlugosc_s=30 * 60), ".mp4") == []
+
+
+def test_31_minut_odrzucony():
+    powody = check_rules(wideo(dlugosc_s=31 * 60), ".mp4")
+    assert powody == ["Materiał trwa 31 min 0 s, a może trwać najwyżej 30 min."]
 
 
 def test_uszkodzony_plik_odrzucony(tmp_path):
