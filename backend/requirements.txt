@@ -1,2 +1,4 @@
 # Zależności backendu (Python 3.12).
-# Do uzupełnienia przy implementacji, na podstawie rozdziału 14 dokumentacji.
+faster-whisper>=1.1
+spacy>=3.8,<3.9
+pytest

@@ -126,6 +126,7 @@ models/
 *.mp4
 *.mov
 *.mp3
+*.wav
 *.db
 *.sqlite3
 
