@@ -12,6 +12,11 @@ VIDEO_CODECS = {"h264": "H.264", "hevc": "H.265"}
 MAX_DURATION_S = 30 * 60
 # Zapas: kontener zapisuje długość z zaokrągleniem, więc 30:00 bywa zapisane jako 1800,02 s
 DURATION_TOLERANCE_S = 1
+# Rozdzielczość (WF-05): od 720p (1280×720) do 4K (3840×2160).
+# Film pionowy z telefonu (np. 1080×1920) to ta sama rozdzielczość, tylko obrócona,
+# dlatego porównujemy krótszy i dłuższy bok, a nie szerokość i wysokość.
+MIN_SHORT_SIDE = 720
+MAX_SHORT_SIDE, MAX_LONG_SIDE = 2160, 3840
 
 
 class InvalidMediaError(Exception):
@@ -85,6 +90,14 @@ def check_rules(info, extension):
     elif info.video_codec not in VIDEO_CODECS:
         reasons.append(f"Kodek obrazu {info.video_codec} nie jest obsługiwany. "
                        "Dozwolone: H.264, H.265.")
+    if ext != ".mp3" and info.width and info.height:
+        krotszy, dluzszy = sorted((info.width, info.height))
+        if krotszy < MIN_SHORT_SIDE:
+            reasons.append(f"Rozdzielczość {info.width}×{info.height} jest za mała. "
+                           "Minimum to 720p (1280×720).")
+        elif krotszy > MAX_SHORT_SIDE or dluzszy > MAX_LONG_SIDE:
+            reasons.append(f"Rozdzielczość {info.width}×{info.height} jest za duża. "
+                           "Maksimum to 4K (3840×2160).")
     return reasons
 
 
