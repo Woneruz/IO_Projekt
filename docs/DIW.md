@@ -8,7 +8,7 @@
 | Klient | ReportersWatch Sp. z o.o., Karol Wiśniewski (Kierownik Działu Produkcji Wideo) |
 | Zespół | Joanna Żupnik, Marcel Kuźma, Arkadiusz Baran |
 | Prowadzący | Andrzej Matiolański |
-| Wersja dokumentu | 0.1 (robocza) |
+| Wersja dokumentu | 0.2 (9.12.2026: dodany zakres MVP w rozdziale 6.3, uzupełnione kryteria akceptacji) |
 
 ## Spis treści
 
@@ -17,7 +17,7 @@
 3. [Pytania do klienta i uzyskane odpowiedzi](#3-pytania-do-klienta-i-uzyskane-odpowiedzi)
 4. [Słownik pojęć](#4-słownik-pojęć)
 5. [Wymagania użytkownika](#5-wymagania-użytkownika)
-6. [Wymagania systemowe](#6-wymagania-systemowe)
+6. [Wymagania systemowe](#6-wymagania-systemowe), w tym [zakres MVP](#63-zakres-mvp-diwmvp)
 7. [Ustalony format danych](#7-ustalony-format-danych)
 8. [Model systemu](#8-model-systemu)
 9. [Diagram sekwencji UML](#9-diagram-sekwencji-uml)
@@ -67,6 +67,8 @@ System:
 
 Poza zakresem projektu są: montaż i edycja materiałów (cięcie, napisy, efekty), publikacja i dystrybucja materiałów, aplikacje mobilne, materiały dłuższe niż 30 minut, języki mowy inne niż polski i angielski oraz interfejs w języku innym niż polski.
 
+Zakres pierwszej wersji systemu (MVP) opisano w rozdziale 6.3.
+
 ### 1.4. Założenia przyjęte przy interpretacji ustaleń
 
 Część ustaleń z klientem była zwięzła. Tam, gdzie wymagała doprecyzowania, zespół przyjął poniższe interpretacje.
@@ -101,7 +103,7 @@ Zespół: Joanna Żupnik, Marcel Kuźma, Arkadiusz Baran.
 
 ### 2.1. Macierz kompetencji zespołu
 
-Macierz obejmuje kompetencje kluczowe dla tego projektu. Skala: Posiada, Posiada (podstawy), Nie posiada. *Do uzupełnienia przez członków zespołu.*
+Macierz obejmuje kompetencje kluczowe dla tego projektu. Skala: Posiada, Posiada (podstawy), Nie posiada.
 
 | Kompetencje | Joanna Żupnik | Marcel Kuźma | Arkadiusz Baran |
 |---|---|---|---|
@@ -278,6 +280,44 @@ Wymagania niefunkcjonalne podzielono na produktowe, organizacyjne i zewnętrzne.
 | NF-12 | Organizacyjne | Interfejs w języku polskim. | Wszystkie elementy interfejsu i komunikaty po polsku |
 | NF-13 | Organizacyjne (środowisko) | Aplikacja webowa uruchamiana na serwerze klienta. | Działanie w aktualnych wersjach przeglądarek Chrome, Firefox i Edge |
 | NF-14 | Zewnętrzne (prawne) | Twarze, tekst w kadrze i głos są traktowane jako dane osobowe. Przetwarzanie zgodne z RODO [3]: pseudonimizacja (art. 4 pkt 5) i ograniczenie przechowywania (art. 5 ust. 1 lit. e). | Dane usuwane po upływie retencji, dostęp do oryginałów tylko dla osób uprawnionych i rejestrowany w dzienniku |
+
+### 6.3. Zakres MVP (DIWMVP)
+
+MVP (Minimum Viable Product) to pierwsza wersja systemu z minimalnym zestawem funkcji, która pozwala sprawdzić u klienta główne założenie projektu: redaktor wgrywa nagranie, a system sam ukrywa w nim twarze i wypowiadane dane osobowe. Priorytety MoSCoW w rozdziałach 6.1 i 6.2 opisują system docelowy. MVP obejmuje tylko te wymagania o priorytecie M, bez których tego założenia nie da się sprawdzić. Pozostałe wymagania są realizowane w kolejnych przyrostach.
+
+**Scenariusz MVP.** Redaktor wgrywa plik MP4, MOV lub MP3 i zaznacza kategorie FACE lub VOICE. System sprawdza plik, maskuje twarze w obrazie i usuwa z dźwięku wypowiadane dane osobowe. Redaktor ogląda wynik, zatwierdza go i pobiera plik w formacie wejściowym.
+
+| Wymaganie | Zakres w MVP |
+|---|---|
+| WF-04 | Wgranie pojedynczego pliku. Wgrywanie wielu plików naraz w kolejnym przyroście. |
+| WF-05 | W całości. |
+| WF-06 | Kategorie FACE i VOICE. Kategoria VOICE obejmuje w MVP usuwanie wypowiadanych danych osobowych, bez zmiany głosu. Kategoria TXT w kolejnym przyroście. |
+| WF-07 | W całości. |
+| WF-10 | W całości. |
+| WF-12 | W całości. |
+| WF-13 | W całości. |
+| WF-16 | Zatwierdzenie wyniku i eksport w formacie wejściowym. Poprawianie masek przed zatwierdzeniem (WF-15) w kolejnym przyroście. |
+| NF-06 | W całości. |
+| NF-08 | W całości. |
+| NF-09 | W całości. |
+| NF-12 | W całości. |
+
+**Skuteczność w MVP.** Skuteczność wykrywania twarzy (NF-01) i rozpoznawania mowy (NF-04) jest mierzona już na MVP testami T-03 i T-05. Wyniki służą do sprawdzenia przyjętych założeń: jeśli wybrany model nie osiąga wymaganego progu, zespół zmienia model przed kolejnym przyrostem, a nie po zbudowaniu całego systemu.
+
+**Środowisko MVP.** MVP działa w środowisku deweloperskim (rozdział 14) na materiałach testowych, bez prawdziwych danych osobowych. Dlatego nie obejmuje logowania, szyfrowania ani retencji danych.
+
+**Poza MVP (kolejne przyrosty):**
+
+- obraz: tablice rejestracyjne i tekst w kadrze (WF-08, NF-02, NF-03), śledzenie obiektów (WF-09), rozpoznawanie twarzy reportera (WF-11),
+- dźwięk: podział na mówców, rozpoznawanie głosu reportera i zmiana głosu (WF-14),
+- przegląd i poprawianie wyniku przez redaktora (WF-15), wgrywanie wielu plików naraz (WF-04),
+- dostęp i bezpieczeństwo: logowanie z 2FA, konta i role (WF-01 do WF-03, NF-11), szyfrowanie oryginałów, odtworzenie oryginału i retencja (WF-19 do WF-21, NF-07, NF-14),
+- statystyki (WF-22, WF-23),
+- transmisja na żywo (WF-17, WF-18, NF-05),
+- interfejs zgodny z WCAG 2.1 AA w przeglądarkach Chrome, Firefox i Edge (NF-10, NF-13),
+- wymagania o priorytetach S i C (WF-24, WF-25).
+
+**Akceptacja MVP.** MVP jest gotowe, gdy przechodzą testy T-02, T-08, T-09 i T-15 oraz eksport po zatwierdzeniu z testu T-10 (bez poprawiania masek), a testy T-03 i T-05 zostały wykonane i ich wyniki zapisane.
 
 ---
 
@@ -578,12 +618,12 @@ System składa się z interfejsu działającego w przeglądarce oraz z czterech 
 
 ## 11. Kryteria akceptacji
 
-Każde wymaganie o priorytecie M ma odpowiadający mu test akceptacyjny. Poniżej najważniejsze scenariusze.
+Każde wymaganie funkcjonalne o priorytecie M i każde wymaganie niefunkcjonalne ma odpowiadający mu test akceptacyjny. Testy wchodzące w zakres MVP wymieniono w rozdziale 6.3.
 
 | ID testu | Wymaganie | Scenariusz | Oczekiwany wynik |
 |---|---|---|---|
-| T-01 | WF-01, NF-11 | Logowanie poprawnym hasłem bez kodu TOTP, a następnie z poprawnym kodem. | Bez kodu odmowa dostępu, z kodem logowanie udane. |
-| T-02 | WF-04, WF-05 | Wgranie pliku MP4 H.265 4K o długości 30 min oraz plików: AVI, MP4 o długości 31 min, MP4 480p. | Pierwszy plik przyjęty, pozostałe odrzucone z komunikatem podającym przyczynę. |
+| T-01 | WF-01, WF-02, NF-11 | Logowanie poprawnym hasłem bez kodu TOTP, a następnie z poprawnym kodem. Po zalogowaniu wylogowanie i ponowne żądanie z tą samą sesją. | Bez kodu odmowa dostępu, z kodem logowanie udane. Po wylogowaniu żądanie z dawną sesją odrzucone. |
+| T-02 | WF-04, WF-05, NF-06 | Wgranie pliku MP4 H.265 4K o długości 30 min oraz plików: AVI, MP4 o długości 31 min, MP4 480p. | Pierwszy plik przyjęty, pozostałe odrzucone z komunikatem podającym przyczynę. |
 | T-03 | WF-07, NF-01 | Przetworzenie zestawu testowego z oznaczonymi twarzami. | Min. 97% twarzy zamaskowanych. |
 | T-04 | WF-08, NF-02, NF-03 | Przetworzenie zestawu testowego z tablicami rejestracyjnymi i tekstem w kadrze. | Min. 95% tablic i min. 95% napisów zamaskowanych. |
 | T-05 | WF-12, NF-04 | Rozpoznanie mowy w nagraniach testowych PL i EN z transkrypcją wzorcową. | WER nie większy niż 10% dla każdego języka. |
@@ -593,12 +633,13 @@ Każde wymaganie o priorytecie M ma odpowiadający mu test akceptacyjny. Poniże
 | T-09 | WF-06 | Przetworzenie materiału z zaznaczoną wyłącznie kategorią FACE. | Zamaskowane tylko twarze, tekst i dźwięk bez zmian. |
 | T-10 | WF-15, WF-16 | Redaktor dodaje maskę na niewykryty obiekt, usuwa błędną maskę i próbuje eksportu przed zatwierdzeniem. | Eksport zablokowany do zatwierdzenia. Plik wynikowy zawiera poprawki redaktora. |
 | T-11 | WF-17, WF-18, NF-05 | Transmisja na żywo 4K bez udziału redaktora: reporter rozmawia z przechodniem, w kadrze tablica rejestracyjna. | Strumień RTSP odtwarzalny, twarz przechodnia i tablica zamaskowane, głos przechodnia zmieniony, twarz i głos reportera bez zmian, opóźnienie do 15 s. |
-| T-12 | WF-19, WF-20 | Odtworzenie oryginału przez osobę uprawnioną i próba odtworzenia przez redaktora. | Oryginał identyczny z wgranym (zgodna suma kontrolna SHA-256), wpis w dzienniku. Redaktor otrzymuje odmowę. |
-| T-13 | WF-21 | Ustawienie retencji 5 s i wgranie pliku. | Po upływie 5 s brak danych materiału w systemie, odtworzenie niemożliwe. |
+| T-12 | WF-19, WF-20, NF-14 | Odtworzenie oryginału przez osobę uprawnioną i próba odtworzenia przez redaktora. | Oryginał identyczny z wgranym (zgodna suma kontrolna SHA-256), wpis w dzienniku. Redaktor otrzymuje odmowę. |
+| T-13 | WF-21, NF-14 | Ustawienie retencji 5 s i wgranie pliku. | Po upływie 5 s brak danych materiału w systemie, odtworzenie niemożliwe. |
 | T-14 | NF-07, NF-08 | Przegląd dysku serwera i ruchu sieciowego podczas przetwarzania. | Brak niezaszyfrowanych plików materiałów, brak połączeń z hostami zewnętrznymi. |
-| T-15 | NF-09 | Analiza pliku wynikowego: obraz, wszystkie ścieżki dźwięku, napisy, metadane. | Brak danych z materiału źródłowego pozwalających odtworzyć tożsamość. |
+| T-15 | WF-10, NF-09 | Analiza pliku wynikowego: obraz, wszystkie ścieżki dźwięku, napisy, metadane. | Brak danych z materiału źródłowego pozwalających odtworzyć tożsamość. |
 | T-16 | WF-22, WF-23 | Przetworzenie plików z przykładu w rozdziale 7.3. | Statystyki zgodne z przykładem: 20 słów, 1,6 GB, 15 min, wydajność 1,8×. |
-| T-17 | NF-10, NF-12 | Audyt interfejsu narzędziem automatycznym i ręczna weryfikacja kryteriów WCAG 2.1 AA. | Spełnione kryteria poziomów A i AA, wszystkie teksty po polsku. |
+| T-17 | NF-10, NF-12, NF-13 | Audyt interfejsu narzędziem automatycznym i ręczna weryfikacja kryteriów WCAG 2.1 AA w aktualnych wersjach Chrome, Firefox i Edge. | Spełnione kryteria poziomów A i AA, wszystkie teksty po polsku, interfejs działa w każdej z trzech przeglądarek. |
+| T-18 | WF-03 | Administrator zakłada konto redaktora. Redaktor się loguje i próbuje zmienić czas retencji. Następnie administrator usuwa konto. | Redaktor loguje się, ale nie ma dostępu do ustawień retencji. Po usunięciu konta logowanie jest niemożliwe. |
 
 ---
 
