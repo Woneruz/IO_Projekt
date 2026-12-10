@@ -16,3 +16,13 @@ python -m app.anonymizer.image.faces
 ```
 
 Testy: `pytest tests/test_faces.py`.
+
+## Śledzenie twarzy (WF-09)
+
+`tracking.py`: klasa `FaceTracker`. Dla każdej klatki wywołujemy `update(wykrycia, frame_size)` i dostajemy listę `TrackedFace` do zamaskowania, każda ze stałym numerem `track_id`.
+
+- Wykrycia są łączone ze ścieżkami po pokryciu prostokątów (IoU, próg 0,3).
+- Gdy detektor zgubi twarz, maska zostaje jeszcze przez `max_missed` klatek (domyślnie 15, czyli 0,5 s przy 30 kl./s) i przesuwa się z ostatnią prędkością twarzy. Takie twarze mają `predicted=True`.
+- Twarz, która wróci w tym czasie, zachowuje swój numer.
+
+Testy: `pytest tests/test_tracking.py` (w tym odpowiednik T-06 na sztucznym filmie).
