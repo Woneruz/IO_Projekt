@@ -26,3 +26,13 @@ Testy: `pytest tests/test_faces.py`.
 - Twarz, która wróci w tym czasie, zachowuje swój numer.
 
 Testy: `pytest tests/test_tracking.py` (w tym odpowiednik T-06 na sztucznym filmie).
+
+## Maskowanie twarzy (WF-10)
+
+`masking.py`: funkcja `mask_faces(klatka, twarze, method=...)` nadpisuje twarze w klatce, więc nie da się ich odtworzyć z wyniku. Przyjmuje zarówno wykrycia z `FaceDetector`, jak i ścieżki z `FaceTracker`.
+
+- `method="pixelate"` (domyślnie): pikselizacja grubymi blokami, twarz dzielona na najwyżej 8 x 8 bloków.
+- `method="fill"`: jednolite wypełnienie kolorem `color` (domyślnie czarnym).
+- Prostokąt jest powiększany o `margin` (domyślnie 15% z każdej strony), żeby zakryć brzegi twarzy.
+
+Testy: `pytest tests/test_masking.py`. Jeden z nich sprawdza, że po zamaskowaniu detektor nie znajduje już twarzy.
