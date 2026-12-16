@@ -36,3 +36,17 @@ Testy: `pytest tests/test_tracking.py` (w tym odpowiednik T-06 na sztucznym film
 - Prostokąt jest powiększany o `margin` (domyślnie 15% z każdej strony), żeby zakryć brzegi twarzy.
 
 Testy: `pytest tests/test_masking.py`. Jeden z nich sprawdza, że po zamaskowaniu detektor nie znajduje już twarzy.
+
+## Anonimizacja całego filmu
+
+`pipeline.py`: funkcja `anonymize_video(wejście, wynik, method="pixelate")` łączy wykrywanie, śledzenie i maskowanie dla każdej klatki filmu i zapisuje wynik z oryginalnym dźwiękiem (kopiowanym bez ponownego kodowania). Kodek obrazu zostaje ten sam co w źródle: H.264 albo H.265 (WF-16).
+
+- `progress`: opcjonalna funkcja dostająca postęp od 0 do 1 (WF-24).
+- Zwraca `VideoResult`: liczbę klatek, klatek z twarzami, różnych twarzy i czas przetwarzania (do wydajności, WF-22).
+
+```python
+from app.anonymizer.image.pipeline import anonymize_video
+wynik = anonymize_video("film.mp4", "film_anonim.mp4")
+```
+
+Testy: `pytest tests/test_image_pipeline.py`.
