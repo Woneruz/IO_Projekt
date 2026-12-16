@@ -6,3 +6,9 @@ spacy>=3.8,<3.9
 pytest
 # Wykrywanie twarzy (YuNet z OpenCV); wersja headless, bo serwer nie ma ekranu
 opencv-python-headless>=4.10
+# API: FastAPI, python-multipart do przyjmowania plików, uvicorn uruchamia serwer
+fastapi>=0.115
+python-multipart
+uvicorn
+# Klient HTTP, którego używa TestClient w testach API
+httpx2
