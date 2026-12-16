@@ -7,7 +7,7 @@ działa na CPU i nie wymaga PyTorcha. Plik modelu nie trafia do repozytorium
     cd backend
     python -m app.anonymizer.image.faces
 
-Samo wykrywanie nie łączy się z internetem (NF-08).
+To polecenie pobiera też model rozpoznawania reportera (reporter.py). Samo wykrywanie nie łączy się z internetem (NF-08).
 """
 import hashlib
 import urllib.request
@@ -35,25 +35,33 @@ class Detection:
     w: int        # szerokość
     h: int        # wysokość
     score: float  # pewność od 0 do 1
+    # 5 punktów twarzy jako 10 liczb: oczy, nos, kąciki ust (x1, y1, ..., x5, y5).
+    # Potrzebne do wyrównania twarzy przy rozpoznawaniu reportera (reporter.py).
+    landmarks: tuple = None
 
 
 def _sha256(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-def download_model(path=DEFAULT_MODEL_PATH):
-    """Pobiera model YuNet, jeśli go jeszcze nie ma, i sprawdza sumę kontrolną."""
+def fetch_model(url, sha256, path):
+    """Pobiera plik modelu, jeśli go jeszcze nie ma, i sprawdza sumę kontrolną."""
     path = Path(path)
-    if path.exists() and _sha256(path) == MODEL_SHA256:
+    if path.exists() and _sha256(path) == sha256:
         return path
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")
-    urllib.request.urlretrieve(MODEL_URL, tmp)
-    if _sha256(tmp) != MODEL_SHA256:
+    urllib.request.urlretrieve(url, tmp)
+    if _sha256(tmp) != sha256:
         tmp.unlink()
         raise RuntimeError("Pobrany model ma złą sumę kontrolną, nie zapisuję go.")
     tmp.replace(path)
     return path
+
+
+def download_model(path=DEFAULT_MODEL_PATH):
+    """Pobiera model YuNet (wykrywanie twarzy)."""
+    return fetch_model(MODEL_URL, MODEL_SHA256, path)
 
 
 def _clip(x, y, w, h, frame_w, frame_h):
@@ -97,9 +105,12 @@ class FaceDetector:
                                int(round(row[2])), int(round(row[3])),
                                frame_w, frame_h)
             if w > 0 and h > 0:
-                detections.append(Detection(x, y, w, h, float(row[14])))
+                detections.append(Detection(x, y, w, h, float(row[14]),
+                                            tuple(float(v) for v in row[4:14])))
         return detections
 
 
 if __name__ == "__main__":
+    from .reporter import download_model as download_reporter_model
     print(f"Model zapisany w {download_model()}")
+    print(f"Model zapisany w {download_reporter_model()}")

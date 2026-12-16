@@ -50,3 +50,21 @@ wynik = anonymize_video("film.mp4", "film_anonim.mp4")
 ```
 
 Testy: `pytest tests/test_image_pipeline.py`.
+
+## Rozpoznawanie reportera (WF-11)
+
+`reporter.py`: z każdego zdjęcia referencyjnego liczymy odcisk twarzy (wektor 128 liczb z modelu SFace z OpenCV). Twarz w filmie jest reporterem, gdy jej odcisk jest dostatecznie podobny do któregoś ze zdjęć (podobieństwo kosinusowe od 0,363, próg zalecany przez autorów modelu).
+
+```python
+from app.anonymizer.image.faces import FaceDetector
+from app.anonymizer.image.reporter import FaceEmbedder, ReporterProfile
+
+detektor, embedder = FaceDetector(), FaceEmbedder()
+profil = ReporterProfile.from_photos(["reporter1.jpg", "reporter2.png"], detektor, embedder)
+twarz = detektor.detect(klatka)[0]
+profil.matches(embedder.embed(klatka, twarz))  # True = reporter, nie maskujemy
+```
+
+Model SFace pobiera to samo polecenie co YuNet (`python -m app.anonymizer.image.faces`). `Detection` ma teraz też pole `landmarks` (5 punktów twarzy), potrzebne do wyrównania twarzy przed rozpoznaniem.
+
+Testy: `pytest tests/test_reporter.py`.
