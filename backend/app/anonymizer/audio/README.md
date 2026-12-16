@@ -46,3 +46,11 @@ python -m pytest tests/test_pii.py tests/test_mute.py
 ```
 
 Testy nie potrzebują nagrań ani Whispera.
+
+Test akceptacyjny T-08 na prawdziwym nagraniu:
+
+```
+python -m pytest tests/test_audio_t08.py
+```
+
+Potrzebuje pliku `data/t08.mp4` w katalogu głównym repo, czyli nagrania zdania „Nazywam się Jan Kowalski, mieszkam przy ulicy Długiej 5”. Folder `data/` nie trafia do repozytorium, więc bez nagrania test jest pomijany. Przy pierwszym uruchomieniu pobiera się model Whispera.
