@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anonimizacja nagrań</title>
+<style>
+  :root {
+    --granat: #1b2536; --niebieski: #1d4ed8; --tlo: #eef1f5; --karta: #fff;
+    --ramka: #d9dee6; --tekst: #1f2937; --szary: #5b6472;
+    --zolty-tlo: #fdf3c4; --zolty: #8a5a00; --zielony-tlo: #dcf5e3; --zielony: #146c2e;
+    --czerwony-tlo: #fde2e2; --czerwony: #a61b1b; --niebieski-tlo: #dfe8fd;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, "Segoe UI", Roboto, Arial, sans-serif; color: var(--tekst); background: var(--tlo); }
+  header { background: var(--granat); color: #fff; padding: 14px 24px; display: flex; align-items: center; gap: 12px; }
+  header h1 { font-size: 20px; margin: 0; }
+  header .wersja { margin-left: auto; font-size: 13px; color: #c7cfdb; }
+  main { display: grid; grid-template-columns: 300px 1fr 300px; gap: 16px; padding: 16px; align-items: start; }
+  section { background: var(--karta); border: 1px solid var(--ramka); border-radius: 10px; padding: 16px; }
+  h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--szary); margin: 0 0 12px; }
+  button { font: inherit; cursor: pointer; border-radius: 8px; padding: 10px 14px; border: 1px solid var(--ramka); background: #fff; color: var(--tekst); }
+  button.glowny { background: var(--niebieski); border-color: var(--niebieski); color: #fff; font-weight: 600; width: 100%; }
+  button:disabled { opacity: .55; cursor: not-allowed; }
+  button:focus-visible, input:focus-visible, label:focus-within { outline: 3px solid #f59e0b; outline-offset: 2px; }
+  .upusc { margin-top: 10px; border: 2px dashed var(--ramka); border-radius: 8px; padding: 14px; text-align: center; color: var(--szary); font-size: 14px; }
+  .upusc.nad { border-color: var(--niebieski); background: var(--niebieski-tlo); }
+  ul { list-style: none; padding: 0; margin: 12px 0 0; }
+  .material { border: 1px solid var(--ramka); border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; cursor: pointer; }
+  .material.wybrany { border: 2px solid var(--niebieski); background: #f4f7ff; }
+  .material .nazwa { font-weight: 600; word-break: break-all; }
+  .material .opis { font-size: 13px; color: var(--szary); margin: 2px 0 6px; }
+  .znacznik { display: inline-block; font-size: 13px; font-weight: 600; border-radius: 999px; padding: 2px 10px; }
+  .z-przeglad { background: var(--zolty-tlo); color: var(--zolty); }
+  .z-gotowy { background: var(--niebieski-tlo); color: var(--niebieski); }
+  .z-praca { background: var(--niebieski-tlo); color: var(--niebieski); }
+  .z-odrzucony { background: var(--czerwony-tlo); color: var(--czerwony); border-radius: 8px; }
+  .naglowek { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .naglowek h2 { text-transform: none; letter-spacing: 0; font-size: 20px; color: var(--tekst); word-break: break-all; }
+  .podglad { background: #0f172a; border-radius: 8px; min-height: 300px; display: flex; align-items: center; justify-content: center; color: #cbd5e1; }
+  .podglad video, .podglad audio { width: 100%; max-height: 60vh; border-radius: 8px; }
+  .przelacznik { display: flex; gap: 8px; margin: 10px 0; }
+  .przelacznik button[aria-pressed="true"] { background: var(--granat); color: #fff; border-color: var(--granat); }
+  .akcje { display: flex; gap: 8px; margin-top: 12px; }
+  .akcje a { flex: 1; text-align: center; text-decoration: none; background: var(--niebieski); color: #fff; font-weight: 600; border-radius: 8px; padding: 10px 14px; }
+  .statystyki { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+  .stat { border: 1px solid var(--ramka); border-radius: 8px; padding: 10px 12px; }
+  .stat .etykieta { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--szary); }
+  .stat .wartosc { font-size: 22px; font-weight: 700; margin-top: 4px; }
+  .kategoria { display: flex; gap: 10px; border: 1px solid var(--ramka); border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; }
+  .kategoria input { width: 20px; height: 20px; margin-top: 2px; }
+  .kategoria .opis { display: block; font-size: 13px; color: var(--szary); }
+  .kategoria.wylaczona { opacity: .6; }
+  .wykrycia li { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--ramka); font-size: 14px; }
+  .komunikat { margin-top: 10px; font-size: 14px; min-height: 20px; }
+  .komunikat.blad { color: var(--czerwony); }
+  .ukryty { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  @media (max-width: 1000px) { main { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Anonimizacja nagrań</h1>
+  <span class="wersja">wersja beta (MVP)</span>
+</header>
+
+<main>
+  <!-- Lewa kolumna: wgrywanie i lista materiałów (WF-04, WF-05) -->
+  <section aria-labelledby="t-materialy">
+    <h2 id="t-materialy">Materiały</h2>
+    <button class="glowny" id="wybierz" type="button">+ Wgraj plik</button>
+    <label for="plik" class="ukryty">Plik do anonimizacji</label>
+    <input type="file" id="plik" accept=".mp4,.mov,.mp3" hidden>
+    <div class="upusc" id="upusc">lub przeciągnij tutaj<br>MP4, MOV, MP3 · do 30 min · 720p–4K</div>
+    <ul id="lista" aria-label="Wgrane materiały"></ul>
+  </section>
+
+  <!-- Środek: podgląd, wynik i statystyki (WF-16, WF-22) -->
+  <section aria-labelledby="t-podglad">
+    <div class="naglowek">
+      <h2 id="t-podglad">Wgraj plik, żeby zacząć</h2>
+      <span id="status"></span>
+    </div>
+    <div class="przelacznik" role="group" aria-label="Podgląd">
+      <button type="button" id="p-oryginal" aria-pressed="false" disabled>Oryginał</button>
+      <button type="button" id="p-wynik" aria-pressed="false" disabled>Wynik</button>
+    </div>
+    <div class="podglad" id="podglad">Brak podglądu</div>
+    <div class="akcje"><a id="pobierz" href="#" hidden download>Pobierz wynik</a></div>
+    <div class="statystyki" aria-label="Statystyki pliku">
+      <div class="stat"><div class="etykieta">Usunięte słowa</div><div class="wartosc" id="s-slowa">–</div></div>
+      <div class="stat"><div class="etykieta">Wydajność</div><div class="wartosc" id="s-wydajnosc">–</div></div>
+      <div class="stat"><div class="etykieta">Przetworzone dane</div><div class="wartosc" id="s-dane">–</div></div>
+    </div>
+  </section>
+
+  <!-- Prawa kolumna: kategorie (WF-06) i wykrycia -->
+  <section aria-labelledby="t-kategorie">
+    <h2 id="t-kategorie">Kategorie anonimizacji</h2>
+    <label class="kategoria"><input type="checkbox" id="k-face" checked>
+      <span><strong>FACE · twarze</strong><span class="opis">wszystkie twarze w kadrze</span></span></label>
+    <label class="kategoria wylaczona"><input type="checkbox" disabled>
+      <span><strong>TXT · tekst w kadrze</strong><span class="opis">w kolejnym przyroście</span></span></label>
+    <label class="kategoria"><input type="checkbox" id="k-voice" checked>
+      <span><strong>VOICE · dane osobowe w mowie</strong><span class="opis">imiona, nazwiska, adresy, numery (PL i EN)</span></span></label>
+    <button class="glowny" id="anonimizuj" type="button" disabled>Anonimizuj</button>
+    <p class="komunikat" id="komunikat" role="status" aria-live="polite"></p>
+
+    <h2 style="margin-top:20px">Wykrycia w materiale</h2>
+    <ul class="wykrycia" id="wykrycia"><li>Brak</li></ul>
+  </section>
+</main>
+
+<script>
+const API = "/api/materials";
+const materialy = [];   // materiały wgrane w tej sesji przeglądarki
+let wybrany = null;
+
+const $ = id => document.getElementById(id);
+const liczba = (x, miejsca = 1) => x.toLocaleString("pl-PL", { minimumFractionDigits: miejsca, maximumFractionDigits: miejsca });
+const czas = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+
+function komunikat(tekst, blad = false) {
+  $("komunikat").textContent = tekst;
+  $("komunikat").className = "komunikat" + (blad ? " blad" : "");
+}
+
+async function bladZOdpowiedzi(odp) {
+  try {
+    const dane = await odp.json();
+    // 400: przyczyna odrzucenia z walidacji, 422: błąd w samym żądaniu
+    return typeof dane.detail === "string" ? dane.detail : "Niepoprawne żądanie.";
+  } catch { return `Błąd serwera (${odp.status}).`; }
+}
+
+// 1. Wgranie pliku: POST /api/materials, walidacja po stronie serwera (WF-04, WF-05)
+async function wgraj(plik) {
+  const m = { nazwa: plik.name, plik, url: URL.createObjectURL(plik), stan: "praca", opis: "wgrywanie…" };
+  materialy.unshift(m); wybierz(m);
+  const formularz = new FormData();
+  formularz.append("file", plik);
+  let odp;
+  try { odp = await fetch(API, { method: "POST", body: formularz }); }
+  catch { m.stan = "odrzucony"; m.powod = "brak połączenia z serwerem"; m.opis = ""; rysuj(); return; }
+  if (!odp.ok) {
+    m.stan = "odrzucony"; m.powod = await bladZOdpowiedzi(odp); m.opis = "";
+  } else {
+    m.dane = await odp.json();
+    m.stan = "gotowy";
+    const d = m.dane;
+    m.opis = [czas(d.duration_s), d.width ? `${d.width}×${d.height}` : "audio",
+              d.codec !== "none" ? d.codec.replace("H26", "H.26") : "", `${liczba(d.size_bytes / 1e6)} MB`]
+             .filter(Boolean).join(" · ");
+  }
+  rysuj();
+}
+
+// 2. Anonimizacja: POST /api/materials/{id}/anonymize?categories=...
+async function anonimizuj() {
+  const m = wybrany;
+  const kategorie = [["FACE", $("k-face")], ["VOICE", $("k-voice")]].filter(([, c]) => c.checked).map(([k]) => k);
+  if (!kategorie.length) { komunikat("Zaznacz co najmniej jedną kategorię.", true); return; }
+  m.stan = "praca"; rysuj();
+  komunikat("Anonimizacja trwa, przy długim materiale może to potrwać kilka minut…");
+  const zapytanie = kategorie.map(k => `categories=${k}`).join("&");
+  let odp;
+  try { odp = await fetch(`${API}/${m.dane.id}/anonymize?${zapytanie}`, { method: "POST" }); }
+  catch { m.stan = "gotowy"; komunikat("Brak połączenia z serwerem.", true); rysuj(); return; }
+  if (!odp.ok) { m.stan = "gotowy"; komunikat(await bladZOdpowiedzi(odp), true); rysuj(); return; }
+  m.wynik = await odp.json();
+  m.stan = "przeglad";
+  komunikat("Gotowe. Sprawdź wynik przed pobraniem.");
+  rysuj(); pokaz("wynik");
+}
+
+function wybierz(m) { wybrany = m; komunikat(""); rysuj(); pokaz(m.wynik ? "wynik" : "oryginal"); }
+
+// Podgląd oryginału (plik z dysku) albo wyniku (z serwera)
+function pokaz(co) {
+  const m = wybrany, podglad = $("podglad");
+  podglad.textContent = "";
+  if (!m || (co === "wynik" && !m.wynik)) { podglad.textContent = "Brak podglądu"; return; }
+  const zrodlo = co === "wynik" ? `${API}/${m.dane.id}/result?t=${Date.now()}` : m.url;
+  const audio = m.nazwa.toLowerCase().endsWith(".mp3");
+  const el = document.createElement(audio ? "audio" : "video");
+  el.controls = true; el.src = zrodlo;
+  el.setAttribute("aria-label", co === "wynik" ? "Wynik anonimizacji" : "Oryginał");
+  podglad.append(el);
+  $("p-oryginal").setAttribute("aria-pressed", co === "oryginal");
+  $("p-wynik").setAttribute("aria-pressed", co === "wynik");
+}
+
+const ZNACZNIKI = {
+  praca: ["z-praca", "Przetwarzanie…"], gotowy: ["z-gotowy", "Wgrany"],
+  przeglad: ["z-przeglad", "Do przeglądu"], odrzucony: ["z-odrzucony", "Odrzucony"],
+};
+
+function znacznik(m) {
+  const [klasa, tekst] = ZNACZNIKI[m.stan];
+  return `<span class="znacznik ${klasa}">${m.stan === "odrzucony" ? "Odrzucony: " + esc(m.powod) : tekst}</span>`;
+}
+const esc = t => String(t).replace(/[&<>"]/g, z => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[z]));
+
+function rysuj() {
+  $("lista").innerHTML = "";
+  for (const m of materialy) {
+    const li = document.createElement("li");
+    li.className = "material" + (m === wybrany ? " wybrany" : "");
+    li.tabIndex = 0;
+    li.innerHTML = `<div class="nazwa">${esc(m.nazwa)}</div><div class="opis">${esc(m.opis)}</div>${znacznik(m)}`;
+    li.onclick = () => wybierz(m);
+    li.onkeydown = e => { if (e.key === "Enter") wybierz(m); };
+    $("lista").append(li);
+  }
+  const m = wybrany;
+  $("t-podglad").textContent = m ? m.nazwa : "Wgraj plik, żeby zacząć";
+  $("status").innerHTML = m ? znacznik(m) : "";
+  $("anonimizuj").disabled = !m || m.stan !== "gotowy" && m.stan !== "przeglad";
+  $("p-oryginal").disabled = !m;
+  $("p-wynik").disabled = !m || !m.wynik;
+  const w = m && m.wynik;
+  $("pobierz").hidden = !w;
+  if (w) $("pobierz").href = `${API}/${m.dane.id}/result`;
+  $("s-slowa").textContent = w && w.categories.includes("VOICE") ? w.words_removed : "–";
+  // Wydajność = długość materiału / czas przetwarzania (rozdział 7.3), z dokładnością do 0,1×
+  $("s-wydajnosc").textContent = w ? `${liczba(m.dane.duration_s / Math.max(w.processing_time_s, 0.1))}×` : "–";
+  $("s-dane").textContent = w ? `${liczba(m.dane.size_bytes / 1e6)} MB · ${czas(m.dane.duration_s)}` : "–";
+  const lista = $("wykrycia");
+  lista.innerHTML = "";
+  if (!w) { lista.innerHTML = "<li>Brak</li>"; return; }
+  if (w.categories.includes("FACE")) lista.innerHTML += `<li><span>Twarze (zamaskowane)</span><strong>${w.faces}</strong></li>`;
+  for (const s of w.removed_words) {
+    lista.innerHTML += `<li><span>${czas(s.start_ms / 1000)} · „${esc(s.text.replace(/[.,!?]$/, ""))}”</span><span>wyciszone</span></li>`;
+  }
+  if (w.categories.includes("VOICE") && !w.removed_words.length) lista.innerHTML += "<li>Brak danych osobowych w mowie</li>";
+}
+
+$("wybierz").onclick = () => $("plik").click();
+$("plik").onchange = e => { if (e.target.files[0]) wgraj(e.target.files[0]); e.target.value = ""; };
+$("anonimizuj").onclick = anonimizuj;
+$("p-oryginal").onclick = () => pokaz("oryginal");
+$("p-wynik").onclick = () => pokaz("wynik");
+const upusc = $("upusc");
+upusc.ondragover = e => { e.preventDefault(); upusc.classList.add("nad"); };
+upusc.ondragleave = () => upusc.classList.remove("nad");
+upusc.ondrop = e => { e.preventDefault(); upusc.classList.remove("nad"); if (e.dataTransfer.files[0]) wgraj(e.dataTransfer.files[0]); };
+</script>
+</body>
+</html>

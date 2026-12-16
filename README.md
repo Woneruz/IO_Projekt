@@ -32,7 +32,9 @@ uvicorn app.main:app --reload
 
 Model rozpoznawania mowy (Whisper) pobiera się sam przy pierwszej anonimizacji dźwięku.
 
-Na stronie http://127.0.0.1:8000/docs można przejść cały scenariusz MVP z rozdziału 6.3 dokumentacji:
+Strona dla redaktora: http://127.0.0.1:8000/ (tymczasowa wersja do bety, opis w `frontend/README.md`). Wgranie pliku, wybór kategorii FACE i VOICE, podgląd i pobranie wyniku.
+
+Te same kroki są dostępne bezpośrednio w API, na stronie http://127.0.0.1:8000/docs:
 
 1. `POST /api/materials`: wgranie pliku MP4, MOV albo MP3. Odpowiedź zawiera `id` materiału.
 2. `POST /api/materials/{id}/anonymize`: anonimizacja w kategoriach `FACE` i `VOICE`. Odpowiedź podaje liczbę zamaskowanych twarzy i wyciszonych słów.
@@ -40,4 +42,4 @@ Na stronie http://127.0.0.1:8000/docs można przejść cały scenariusz MVP z ro
 
 Testy, z katalogu `backend`: `python -m pytest tests`.
 
-W kolejnych przyrostach: interfejs webowy, zatwierdzanie wyniku przez redaktora przed eksportem, kategoria TXT, logowanie, szyfrowanie oryginałów i transmisja na żywo.
+W kolejnych przyrostach: docelowy interfejs w React, zatwierdzanie wyniku przez redaktora przed eksportem, kategoria TXT, logowanie, szyfrowanie oryginałów i transmisja na żywo.
