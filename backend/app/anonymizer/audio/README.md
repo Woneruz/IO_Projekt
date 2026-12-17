@@ -27,7 +27,7 @@ wynik.words_removed   # liczba usuniętych słów (statystyka WF-22)
 
 1. `media/ffmpeg_tools.extract_audio`: dźwięk do WAV 16 kHz mono, tylko do rozpoznawania mowy.
 2. `transcribe.transcribe`: faster-whisper (domyślnie model `small` na CPU), każde słowo z czasem.
-3. `pii.find_personal_data`: imiona i nazwiska wykrywa spaCy (NER), adresy, numery telefonów, PESEL, numery dokumentów i e-maile proste reguły.
+3. `pii.find_personal_data`: imiona i nazwiska wykrywa spaCy (NER), adresy (ulica, numer domu i mieszkania), numery telefonów, PESEL, numery dokumentów i e-maile proste reguły.
 4. `media/ffmpeg_tools.mute_segments`: wycisza te słowa w oryginalnej ścieżce dźwiękowej z zapasem 100 ms z każdej strony. Obraz kopiuje bez zmian, metadane źródła usuwa.
 
 Modele spaCy instaluje się osobno, z katalogu `backend`:

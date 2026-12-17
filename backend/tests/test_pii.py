@@ -21,6 +21,32 @@ def test_numer_domu_slownie():
     assert usuniete("mieszkam przy ulicy Długiej pięć") == ["Długiej", "pięć"]
 
 
+def test_numer_mieszkania():
+    tekst = "Mieszkam na ulicy Długiej, 26, mieszkanie 4, w Krakowie."
+    assert usuniete(tekst) == ["Długiej,", "26,", "4,"]
+
+
+def test_numer_mieszkania_skrot_i_lamane_przez():
+    assert usuniete("ulicy Długiej 26 m. 4 obok") == ["Długiej", "26", "4"]
+    assert usuniete("ulicy Długiej 26 łamane przez 4 obok") == ["Długiej", "26", "4"]
+
+
+def test_numer_domu_z_dwoch_slow():
+    assert usuniete("mieszkam przy ulicy Długiej dwadzieścia sześć") == [
+        "Długiej", "dwadzieścia", "sześć"]
+
+
+def test_slowo_mieszkanie_bez_adresu_zostaje():
+    assert usuniete("kupiłem mieszkanie 50 metrów od parku") == []
+
+
+def test_angielski_numer_mieszkania():
+    assert usuniete("I live at 12 Baker Street, flat 4, in London.", "en") == [
+        "12", "Baker", "4,"]
+    assert usuniete("I live at Flat 4, 12 Baker Street in London.", "en") == [
+        "4,", "12", "Baker"]
+
+
 def test_numer_telefonu():
     assert usuniete("proszę dzwonić pod numer 600 123 456 albo pisać") == ["600", "123", "456"]
 

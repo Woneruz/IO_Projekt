@@ -17,6 +17,9 @@ STREET_WORDS_PL = {"ulica", "ulicy", "ulicę", "ulicą", "ul", "aleja", "alei", 
                    "plac", "placu", "osiedle", "osiedlu", "os"}
 # Słowa, przed którymi w angielskiej wypowiedzi stoi numer i nazwa ulicy
 STREET_WORDS_EN = {"street", "st", "road", "rd", "avenue", "ave", "lane", "drive", "square"}
+# Słowa między numerem domu a numerem mieszkania: 'mieszkanie 4', 'm. 4', 'łamane przez 4', 'flat 4'
+FLAT_WORDS = {"mieszkanie", "mieszkania", "mieszkaniu", "m", "lokal", "lokalu", "lok",
+              "łamane", "przez", "numer", "nr", "flat", "apartment", "apt", "unit", "number"}
 
 NUMBER_WORDS = {
     # polskie
@@ -70,8 +73,29 @@ def _persons(words, language):
     return found
 
 
+def _number_end(words, k):
+    """Indeks pierwszego słowa po ciągu liczb od k: 'dwadzieścia sześć' to dwa słowa."""
+    while k < len(words) and _is_number(words[k].text):
+        k += 1
+    return k
+
+
+def _flat_number(words, start):
+    """Numer mieszkania tuż za adresem: 'mieszkanie 4', 'm. 4', 'łamane przez 4', 'flat 4'.
+
+    start to pierwsze słowo po numerze domu (albo po 'Street'). Słowa łączące
+    ('mieszkanie', 'przez') zostają słyszalne, tak jak 'ulicy' przed nazwą ulicy.
+    """
+    k = start
+    while k < len(words) and k < start + 3 and _clean(words[k].text) in FLAT_WORDS:
+        k += 1
+    if k == start or k >= len(words) or not _is_number(words[k].text):
+        return set()                                  # brak słowa łączącego albo liczby po nim
+    return set(range(k, _number_end(words, k)))
+
+
 def _addresses(words):
-    """Nazwa ulicy i numer domu: 'ulicy Długiej 5', '12 Baker Street'."""
+    """Ulica, numer domu i mieszkania: 'ulicy Długiej 26 m. 4', '12 Baker Street, flat 4'."""
     found = set()
     n = len(words)
     for i, w in enumerate(words):
@@ -80,15 +104,21 @@ def _addresses(words):
             found.add(i + 1)                          # nazwa ulicy
             for k in range(i + 1, min(i + 5, n)):     # numer domu w kolejnych słowach
                 if _is_number(words[k].text):
-                    found.update(range(i + 1, k + 1))
+                    end = _number_end(words, k)
+                    found.update(range(i + 1, end))
+                    found |= _flat_number(words, end)
                     break
         elif word in STREET_WORDS_EN:
+            address = set()
             k = i - 1
             while k >= 0 and k >= i - 3 and words[k].text[:1].isupper():
-                found.add(k)                          # nazwa ulicy (wielkie litery)
+                address.add(k)                        # nazwa ulicy (wielkie litery)
                 k -= 1
-            if k >= 0 and _is_number(words[k].text):
-                found.add(k)                          # numer domu przed nazwą
+            while k >= 0 and _is_number(words[k].text):
+                address.add(k)                        # numer domu przed nazwą: '12', 'flat 4, 12'
+                k -= 1
+            if address:
+                found |= address | _flat_number(words, i + 1)
     return found
 
 
